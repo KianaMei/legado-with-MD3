@@ -19,8 +19,6 @@ import io.legado.app.domain.model.settings.AppUiConfiguration
 import io.legado.app.domain.model.settings.NavigationAnimationStyle
 import io.legado.app.domain.model.settings.TextAnimationLevel
 import io.legado.app.feature.settings.reading.ReadSetting
-import io.legado.app.ui.config.labConfig.LabConfigScreen
-import io.legado.app.ui.config.labConfig.LabConfigUiState
 import io.legado.app.ui.config.otherConfig.OtherConfigIntent
 import io.legado.app.ui.config.otherConfig.OtherConfigScreen
 import io.legado.app.ui.config.otherConfig.OtherConfigUiState
@@ -78,6 +76,37 @@ class ExtendedSettingsSearchTest {
     @Test fun `Chinese search covers every category and fixed item`() = checkCatalog()
     @Test @Config(qualifiers = "en-w400dp-h800dp")
     fun `English search covers every category and fixed item`() = checkCatalog()
+
+    @Test
+    fun `e-ink mode is reachable and can be toggled in Appearance`() {
+        val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
+        val target = requireNotNull(SettingsSearchCatalog.find("theme.eink_global_mode"))
+        assertEquals(SettingsSearchPage.Theme, target.page)
+        assertNull(SettingsSearchCatalog.find("my.eink_global_mode"))
+        var shell by mutableStateOf(AppShellSettings(composeEngine = "material"))
+        compose.setContent {
+            AppTheme(AppUiConfiguration(appShell = shell)) {
+                SettingsSearchTargetScope(target) {
+                    ThemeConfigScreen(
+                        ThemeConfigUiState(appShell = shell),
+                        { intent ->
+                            if (intent is ThemeConfigIntent.SetEInkGlobalMode) {
+                                shell = shell.copy(eInkGlobalMode = intent.enabled)
+                            }
+                        },
+                        {}, {}, {},
+                    )
+                }
+            }
+        }
+        val row = hasAnyAncestor(hasTestTag("setting:theme.eink_global_mode"))
+        val toggle = compose.onNode(
+            hasText(app.getString(R.string.eink_global_mode_title)) and isToggleable() and row,
+        )
+        toggle.assertIsDisplayed().assertIsOff().performClick()
+        toggle.assertIsOn().performClick()
+        toggle.assertIsOff()
+    }
 
     @Test
     fun `Mochi search omits the separate progressive blur setting`() {
@@ -352,22 +381,5 @@ class ExtendedSettingsSearchTest {
         compose.onNodeWithText(app.getString(R.string.settings_search_prerequisite,
             app.getString(item.titleRes), app.getString(R.string.show_divider_line))).assertIsDisplayed()
         assertThemeUnchanged(themeEvents)
-    }
-
-    @Test fun `disabled laboratory option guides to the master switch`() {
-        val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
-        val item = SettingsSearchCatalog.find("lab.lab_eink_display_title")!!
-        val mutations = mutableListOf<Any>()
-        compose.setContent {
-            AppTheme(AppUiConfiguration()) {
-                SettingsSearchTargetScope(item) {
-                    LabConfigScreen(LabConfigUiState(), { mutations += it }, {})
-                }
-            }
-        }
-        compose.onNodeWithTag("setting:lab.lab_enabled_title").assertIsDisplayed()
-        compose.onNodeWithText(app.getString(R.string.settings_search_prerequisite,
-            app.getString(item.titleRes), app.getString(R.string.lab_enabled_title))).assertIsDisplayed()
-        assertTrue("Unexpected setting write: $mutations", mutations.isEmpty())
     }
 }

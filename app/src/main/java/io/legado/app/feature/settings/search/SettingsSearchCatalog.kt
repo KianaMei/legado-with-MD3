@@ -18,6 +18,7 @@ enum class SettingsSearchPage(val key: String, @param:StringRes val titleRes: In
     Translation("translation", R.string.translation_config),
     Private("private", R.string.privacy),
     Lab("lab", R.string.lab_setting),
+    My("my", R.string.my),
     AiSummary("summary", R.string.ai_chapter_summary_config),
     AiPrompt("prompt", R.string.ai_prompt_config),
     CustomTheme("custom", R.string.custom_theme_colors),
@@ -46,6 +47,10 @@ object SettingsSearchCatalog {
     val items: List<SettingsSearchItem> = listOf(
         // Appearance group indices follow the keyed items in ThemeConfigScreen.
         SettingsSearchItem("theme.compose_engine", SettingsSearchPage.Theme, R.string.compose_engine, groupIndex = 0),
+        SettingsSearchItem(
+            "theme.eink_global_mode", SettingsSearchPage.Theme, R.string.eink_global_mode_title,
+            groupIndex = 0, descriptionRes = R.string.eink_global_mode_summary,
+        ),
         SettingsSearchItem(
             "theme.hyper_os4_components", SettingsSearchPage.Theme, R.string.hyper_os4_components,
             groupIndex = 0, descriptionRes = R.string.hyper_os4_components_summary,
@@ -247,7 +252,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("private.background_permission", SettingsSearchPage.Private, R.string.background_permission, groupIndex = 2, groupTitleRes = R.string.private_permission_title),
         SettingsSearchItem("private.firebase_enable_title", SettingsSearchPage.Private, R.string.firebase_enable_title, groupIndex = 2, groupTitleRes = R.string.private_permission_title, descriptionRes = R.string.firebase_enable_summary),
         SettingsSearchItem("lab.lab_enabled_title", SettingsSearchPage.Lab, R.string.lab_enabled_title, groupIndex = 0, descriptionRes = R.string.lab_enabled_summary),
-        SettingsSearchItem("lab.lab_eink_display_title", SettingsSearchPage.Lab, R.string.lab_eink_display_title, groupIndex = 0, groupTitleRes = R.string.lab_display, descriptionRes = R.string.lab_eink_display_summary, parentId = "lab.lab_enabled_title"),
         SettingsSearchItem("lab.lab_page_estimate_diagnostics_title", SettingsSearchPage.Lab, R.string.lab_page_estimate_diagnostics_title, groupIndex = 0, groupTitleRes = R.string.lab_diagnostics),
         SettingsSearchItem("summary.ai_custom_prompt", SettingsSearchPage.AiSummary, R.string.ai_custom_prompt, groupIndex = 0, groupTitleRes = R.string.ai_prompt_setting, descriptionRes = R.string.ai_custom_prompt_desc),
         SettingsSearchItem("summary.ai_reset_prompt", SettingsSearchPage.AiSummary, R.string.ai_reset_prompt, groupIndex = 0, groupTitleRes = R.string.ai_prompt_setting, descriptionRes = R.string.ai_prompt_template),

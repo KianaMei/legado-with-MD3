@@ -7,7 +7,6 @@ import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.domain.gateway.AppShellSettingsGateway
 import io.legado.app.domain.gateway.CoverSettingsGateway
-import io.legado.app.domain.gateway.LabSettingsGateway
 import io.legado.app.domain.gateway.ReadSettingsGateway
 import io.legado.app.domain.gateway.ThemeSettingsGateway
 import io.legado.app.domain.model.settings.AppShellSettings
@@ -42,7 +41,6 @@ class ThemeConfigViewModel(
     private val coverSettingsGateway: CoverSettingsGateway,
     private val readSettingsGateway: ReadSettingsGateway,
     private val themeSettingsGateway: ThemeSettingsGateway,
-    private val labSettingsGateway: LabSettingsGateway,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -74,13 +72,6 @@ class ThemeConfigViewModel(
                 _uiState.update { it.copy(fontFolder = settings.fontFolder) }
             }
         }
-        viewModelScope.launch {
-            labSettingsGateway.settings.collect { settings ->
-                _uiState.update {
-                    it.copy(showEInkTheme = settings.enabled && settings.eInkDisplay)
-                }
-            }
-        }
     }
 
     fun onIntent(intent: ThemeConfigIntent) {
@@ -102,6 +93,9 @@ class ThemeConfigViewModel(
             )
             is ThemeConfigIntent.SetComposeEngine -> updateAppShell {
                 it.copy(composeEngine = intent.value)
+            }
+            is ThemeConfigIntent.SetEInkGlobalMode -> updateAppShell {
+                it.copy(eInkGlobalMode = intent.enabled)
             }
             is ThemeConfigIntent.SetNavigationAnimationStyle -> updateAppShell {
                 it.copy(navigationAnimationStyle = intent.style)
